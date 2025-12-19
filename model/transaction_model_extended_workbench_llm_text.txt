@@ -1,0 +1,70 @@
+Node Labels and their properties:
+(:Address): [addressLine2:'String',createdAt:'String',region:'String',postCode:'String',latitude:'Float',addressLine1:'String',longitude:'Float',postTown:'String']
+(:Event): [eventId:'String']
+(:AddExternalAccount:Event): [eventId:'String']
+(:Transfer:Event): [eventId:'String']
+(:ChangeAddress:Event): [eventId:'String']
+(:ChangeEmail:Event): [eventId:'String']
+(:ChangePhone:Event): [eventId:'String']
+(:Email): [createdAt:'String',address:'String',domain:'String']
+(:Phone): [countryCode:'String',createdAt:'String',number:'String']
+(:Country): [name:'String',code:'String']
+(:Session): [status:'String',createdAt:'String',sessionId:'String']
+(:Account:Internal:External:HighRiskJurisdiction): [accountNumber:'String',openDate:'String',suspendedDate:'String',closedDate:'String',accountType:'String']
+(:Authentication:Event): [eventId:'String',method:'String',createdAt:'String',status:'String']
+(:Customer): [placeOfBirth:'String',middleName:'String',countryOfBirth:'String',dateOfBirth:'String',firstName:'String',lastName:'String',customerId:'String']
+(:Transaction): [date:'String',amount:'Integer',transactionId:'String',type:'String',message:'String',currency:'String']
+(:Device): [deviceType:'String',userAgent:'String',deviceId:'String',createdAt:'String']
+(:ISP): [createdAt:'String',name:'String']
+(:Location): [country:'String',longitude:'Float',createdAt:'String',postCode:'String',latitude:'Float',city:'String']
+(:Face): [createdAt:'String',faceId:'String',embedding:'String']
+(:Movement): [amount:'Integer',validatedBy:'String',status:'String',currency:'String',description:'String',createdAt:'String',sequenceNumber:'Integer',authorisedBy:'String',movementId:'String',date:'String']
+(:DrivingLicense): [expiryDate:'String',licenseNumber:'String',createdAt:'String',issuingCountry:'String',issueDate:'String']
+(:Counterparty): [createdAt:'String',type:'String',counterpartyId:'String',registrationNumber:'String',name:'String']
+(:Passport): [expiryDate:'String',issueDate:'String',issuingCountry:'String',passportNumber:'String',createdAt:'String',nationality:'String']
+(:IP): [ipAddress:'String',createdAt:'String']
+
+Relationship traversal paths and their properties:
+(:Customer)-[:HAS_FACE {verificationDate:'String',verificationMethod:'String',verificationStatus:'String'}]->(:Face)
+(:Event)-[:NEXT]->(:Event)
+(:Session)-[:HAS_EVENT]->(:Event)
+(:Session)-[:HAS_TRANSFER]->(:Transfer:Event)
+(:Session)-[:HAS_ADD_EXTERNAL_ACCOUNT]->(:AddExternalAccount:Event)
+(:Session)-[:HAS_CHANGE_ADDRESS]->(:ChangeAddress:Event)
+(:Session)-[:HAS_CHANGE_EMAIL]->(:ChangeEmail:Event)
+(:Session)-[:HAS_CHANGE_PHONE]->(:ChangePhone:Event)
+(:Transfer:Event)-[:NEXT]->(:Authentication:Event)
+(:AddExternalAccount:Event)-[:ADD_ACCOUNT]->(:Account:Internal:External:HighRiskJurisdiction)
+(:AddExternalAccount:Event)-[:NEXT]->(:Transfer:Event)
+(:ChangeAddress:Event)-[:NEXT]->(:AddExternalAccount:Event)
+(:Transfer:Event)-[:HAS_TRANSACTION]->(:Transaction)
+(:ChangeEmail:Event)-[:NEXT]->(:ChangeAddress:Event)
+(:ChangePhone:Event)-[:NEXT]->(:ChangeEmail:Event)
+(:ChangeAddress:Event)-[:OLD_ADDRESS]->(:Address)
+(:ChangeAddress:Event)-[:NEW_ADDRESS]->(:Address)
+(:ChangeEmail:Event)-[:OLD_ADDRESS]->(:Email)
+(:ChangeEmail:Event)-[:NEW_ADDRESS]->(:Email)
+(:ChangePhone:Event)-[:OLD_ADDRESS]->(:Phone)
+(:ChangePhone:Event)-[:NEW_ADDRESS]->(:Phone)
+(:Authentication:Event)-[:NEXT]->(:ChangePhone:Event)
+(:Session)-[:HAS_AUTHENTICATION]->(:Authentication:Event)
+(:Customer)-[:HAS_EMAIL {since:'String'}]->(:Email)
+(:Customer)-[:HAS_ADDRESS {lastChangedAt:'String',addedAt:'String',isCurrent:'String'}]->(:Address)
+(:Customer)-[:HAS_PHONE {since:'String'}]->(:Phone)
+(:Address)-[:LOCATED_IN]->(:Country)
+(:Customer)-[:HAS_DRIVING_LICENSE {verificationDate:'String',verificationStatus:'String',verificationMethod:'String'}]->(:DrivingLicense)
+(:Transaction)-[:IMPLIED {totalMovements:'Integer'}]->(:Movement)
+(:Counterparty)-[:HAS_ACCOUNT {since:'String'}]->(:Account:Internal:External:HighRiskJurisdiction)
+(:IP)-[:LOCATED_IN {createdAt:'String'}]->(:Location)
+(:Customer)-[:HAS_PASSPORT {verificationDate:'String',verificationMethod:'String',verificationStatus:'String'}]->(:Passport)
+(:Device)-[:USED_BY {lastUsed:'String'}]->(:Customer)
+(:Counterparty)-[:HAS_ADDRESS {isCurrent:'String',since:'String'}]->(:Address)
+(:IP)-[:IS_ALLOCATED_TO {createdAt:'String'}]->(:ISP)
+(:Customer)-[:HAS_ACCOUNT {since:'String',role:'String'}]->(:Account:Internal:External:HighRiskJurisdiction)
+(:Customer)-[:HAS_NATIONALITY]->(:Country)
+(:Session)-[:SESSION_USES_DEVICE]->(:Device)
+(:Location)-[:LOCATED_IN]->(:Country)
+(:Account:Internal:External:HighRiskJurisdiction)-[:IS_HOSTED]->(:Country)
+(:Account:Internal:External:HighRiskJurisdiction)-[:PERFORMS]->(:Transaction)
+(:Session)-[:USES_IP]->(:IP)
+(:Transaction)-[:BENEFITS_TO]->(:Account:Internal:External:HighRiskJurisdiction)

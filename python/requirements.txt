@@ -1,0 +1,7 @@
+sentence-transformers 
+scikit-learn 
+numpy
+neo4j_graphrag
+neo4j-graphrag[openai]
+neo4j
+dotenv
